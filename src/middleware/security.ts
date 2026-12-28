@@ -1,4 +1,4 @@
-import type { Request, Response, NextFunction } from 'express';
+﻿import type { Request, Response, NextFunction } from 'express';
 import aj from '../config/arcjet.js';
 import { ArcjetNodeRequest, slidingWindow } from '@arcjet/node';
 
@@ -6,23 +6,9 @@ const securityMiddleware = async (req: Request, res: Response, next: NextFunctio
     if (process.env.NODE_ENV === 'test') return next();
 
     try {
-        const role: RateLimitRole = req.user?.rolle ?? 'guest';
+        const role: RateLimitRole = req.user?.role ?? 'guest';
 
-        let limit: number;
-        let message: string;
-
-        switch (role) {
-            case 'admin':
-                limit = 40;
-                message = 'Admin rate limit exceeded. (40 per minute))';
-            case 'teacher':
-            case 'student':
-                limit = 30;
-                message = 'Student rate limit exceeded. (30 per minute))';
-            default:
-                limit = 20;
-                message = 'Guest rate limit exceeded. (20 per minute). Pleasse login to access more features.';
-        }
+        const limit = { admin: 40, teacher: 30, student: 30, guest: 20 }[role];
 
         const client = aj.withRule(
             slidingWindow({
@@ -48,7 +34,11 @@ const securityMiddleware = async (req: Request, res: Response, next: NextFunctio
             return res.status(403).json({ error: 'Forbidden', message: 'Request block by security policy.' });
         }
         if (decision.isDenied() && decision.reason.isRateLimit()) {
-            return res.status(403).json({ error: 'Too many requests', message });
+            const { reset, max } = decision.reason;
+            const message = max === limit
+                ? `${role.charAt(0).toUpperCase()}${role.slice(1)} rate limit exceeded (${limit} per minute).`
+                : 'Too many requests in a short time. Please try again shortly.';
+            return res.status(429).set('Retry-After', String(Math.max(1, Math.ceil(reset)))).json({ error: 'Too many requests', message });
         }
 
         next();

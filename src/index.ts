@@ -1,45 +1,14 @@
 import AgentAPI from "apminsight";
 AgentAPI.config();
 
-import express from "express";
+import { createApp } from "./app.js";
 
-import subjectsRouter from "./routes/subjects.js";
-import usersRouter from "./routes/users.js";
-import classesRouter from "./routes/classes.js";
-
-import cors from "cors";
-import securityMiddleware from "./middleware/security.js";
-import { toNodeHandler } from "better-auth/node";
-import { auth } from "./lib/auth.js";
-
-
-const app = express();
-const port = 8000;
+const port = Number(process.env.PORT ?? 8000);
 
 if (!process.env.FRONTEND_URL) {
   console.error("FRONTEND_URL is not defined in the environment variables.");
 }
 
-app.use(cors({
-  origin: process.env.FRONTEND_URL,
-  methods: ['GET', 'POST', 'PUT', 'DELETE'],
-  credentials: true,
-}))
-
-app.all('/api/auth/*splat', toNodeHandler(auth));
-
-app.use(express.json());
-
-app.use(securityMiddleware);
-
-app.use('/api/subjects', subjectsRouter);
-app.use('/api/users', usersRouter);
-app.use('/api/classes', classesRouter);
-
-app.get("/", (_req, res) => {
-  res.send("Classroom API is running.");
-});
-
-app.listen(port, () => {
+createApp().listen(port, () => {
   console.log(`Server started at http://localhost:${port}`);
 });

@@ -2,7 +2,8 @@ declare global {
     namespace Express {
         interface Request {
             user?: {
-                rolle?: "admin" | "teacher" | "student";
+                id: string;
+                role: "admin" | "teacher" | "student";
             };
         }
     }

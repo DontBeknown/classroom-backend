@@ -15,6 +15,20 @@
       "when": 1798435597203,
       "tag": "0001_fast_naoko",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798463403496,
+      "tag": "0002_classroom_dashboard",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798464373869,
+      "tag": "0003_user_departments",
+      "breakpoints": true
     }
   ]
 }

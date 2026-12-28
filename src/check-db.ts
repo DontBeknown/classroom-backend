@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { db } from "./db/index.js";
+import { db, pool } from "./db/index.js";
 
 try {
   const { rows } = await db.execute<{ version: string }>(sql`SELECT version()`);
@@ -9,4 +9,6 @@ try {
 } catch (error) {
   console.error(error instanceof Error ? error.message : "Database check failed.");
   process.exitCode = 1;
+} finally {
+  await pool.end();
 }

@@ -1,21 +1,15 @@
 import { index, integer, jsonb, pgEnum, pgTable, text, timestamp, unique, varchar } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { user } from "./auth.js";
+import { departments } from "./departments.js";
 
 export * from "./auth.js";
+export { departments } from "./departments.js";
 
 const timestamps = {
     createAt: timestamp("created_at").defaultNow().notNull(),
     updateAt: timestamp("updated_at").defaultNow().$onUpdate(() => new Date()).notNull(),
 };
-export const departments = pgTable("departments", {
-    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
-    code: varchar("code", { length: 50 }).notNull().unique(),
-    name: varchar("name", { length: 255 }).notNull(),
-    description: varchar("description", { length: 255 }),
-    ...timestamps,
-});
-
 export const subjects = pgTable("subjects", {
     id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
     departmentId: integer("department_id").notNull().references(() => departments.id, { onDelete: 'restrict' }),
@@ -29,7 +23,7 @@ export const classStatusEnum = pgEnum("class_status", ["active", "inactive", "ar
 
 export const classes = pgTable("classes", {
     id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
-    subjectId: integer("subject_id").notNull().references(() => subjects.id, { onDelete: 'cascade' }),
+    subjectId: integer("subject_id").notNull().references(() => subjects.id, { onDelete: 'restrict' }),
     teacherId: text("teacher_id").notNull().references(() => user.id, { onDelete: 'restrict' }),
     inviteCode: text("invite_code").unique(),
     name: varchar("name", { length: 255 }).notNull(),
@@ -47,15 +41,25 @@ export const classes = pgTable("classes", {
 
 export const enrollments = pgTable("enrollments", {
     id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
-    studentId: text("student_id").notNull().references(() => user.id, { onDelete: 'cascade' }),
-    classId: integer("class_id").notNull().references(() => classes.id, { onDelete: 'cascade' }),
+    studentId: text("student_id").notNull().references(() => user.id, { onDelete: 'restrict' }),
+    classId: integer("class_id").notNull().references(() => classes.id, { onDelete: 'restrict' }),
+    createdAt: timestamp("created_at").defaultNow(),
 }, (table) => [
     unique("enrollments_student_id_class_id_unique").on(table.studentId, table.classId),
     index("enrollments_student_id_idx").on(table.studentId),
     index("enrollments_class_id_idx").on(table.classId),
 ]);
 
-export const departmentRelations = relations(departments, ({ many }) => ({ subjects: many(subjects) }))
+export const activity = pgTable("activity", {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    resource: text("resource").notNull(),
+    recordId: text("record_id").notNull(),
+    action: text("action").notNull(),
+    label: text("label").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const departmentRelations = relations(departments, ({ many }) => ({ subjects: many(subjects), users: many(user) }))
 
 export const subjectRelations = relations(subjects, ({ one, many }) => ({
     department: one(departments, {

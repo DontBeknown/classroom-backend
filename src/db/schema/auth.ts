@@ -1,5 +1,6 @@
-import { boolean, index, pgEnum, pgTable, text, timestamp, unique } from "drizzle-orm/pg-core";
+import { boolean, index, integer, pgEnum, pgTable, text, timestamp, unique } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
+import { departments } from "./departments.js";
 
 export const roleEnum = pgEnum("role", ["student", "teacher", "admin"]);
 
@@ -10,10 +11,11 @@ export const user = pgTable("user", {
     emailVerified: boolean("email_verified").default(false).notNull(),
     image: text("image"),
     role: roleEnum("role").default("student").notNull(),
+    departmentId: integer("department_id").references(() => departments.id, { onDelete: "restrict" }),
     imageCldPubId: text("image_cld_pub_id"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().$onUpdate(() => new Date()).notNull(),
-});
+}, (table) => [index("user_department_id_idx").on(table.departmentId)]);
 
 export const session = pgTable("session", {
     id: text("id").primaryKey(),
@@ -58,9 +60,10 @@ export const verification = pgTable("verification", {
     index("verification_identifier_idx").on(table.identifier),
 ]);
 
-export const userRelations = relations(user, ({ many }) => ({
+export const userRelations = relations(user, ({ many, one }) => ({
     sessions: many(session),
     accounts: many(account),
+    department: one(departments, { fields: [user.departmentId], references: [departments.id] }),
 }));
 
 export const sessionRelations = relations(session, ({ one }) => ({
