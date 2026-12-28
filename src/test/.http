@@ -1,3 +1,14 @@
 ### Get all subjects
 GET http://localhost:8000/api/subjects?department=Computer
 
+
+### Auth
+POST http://localhost:8000/api/auth/sign-up/email
+Content-Type: application/json
+
+{
+    "name": "John Doe",
+    "email": "john.doe@example.com",
+    "password": "securepassword123",
+    "role": "teacher"
+}
