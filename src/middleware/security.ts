@@ -13,15 +13,15 @@ const securityMiddleware = async (req: Request, res: Response, next: NextFunctio
 
         switch (role) {
             case 'admin':
-                limit = 20;
-                message = 'Admin rate limit exceeded. (20 per minute))';
+                limit = 40;
+                message = 'Admin rate limit exceeded. (40 per minute))';
             case 'teacher':
             case 'student':
-                limit = 10;
-                message = 'Student rate limit exceeded. (10 per minute))';
+                limit = 30;
+                message = 'Student rate limit exceeded. (30 per minute))';
             default:
-                limit = 5;
-                message = 'Guest rate limit exceeded. (5 per minute). Pleasse login to access more features.';
+                limit = 20;
+                message = 'Guest rate limit exceeded. (20 per minute). Pleasse login to access more features.';
         }
 
         const client = aj.withRule(
