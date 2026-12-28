@@ -8,6 +8,13 @@
       "when": 1798274105247,
       "tag": "0001_graceful_sue_storm",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798435597203,
+      "tag": "0001_fast_naoko",
+      "breakpoints": true
     }
   ]
 }
