@@ -1,5 +1,5 @@
 import express from "express";
-import { or, ilike, and, sql, eq, getTableColumns, desc } from "drizzle-orm";
+import { or, ilike, and, count, eq, getTableColumns, desc } from "drizzle-orm";
 import { departments, subjects } from "../db/schema/app.js";
 import { db } from "../db/index.js";
 
@@ -33,7 +33,7 @@ router.get("/", async (req, res) => {
         const whereClause = filterConditions.length > 0 ? and(...filterConditions) : undefined;
 
         const countResult = await db
-            .select({ count: sql<number>`count(*)` })
+            .select({ count: count() })
             .from(subjects)
             .leftJoin(departments, eq(subjects.departmentId, departments.id))
             .where(whereClause);
